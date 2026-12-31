@@ -69,13 +69,17 @@ class SimpleTokenizer:
         chars = [char for char, count in counter.most_common() 
                 if count >= min_freq]
         
-        # Add characters to vocabulary (up to vocab_size)
-        next_token = len(self.char_to_token)
+        # ASCII ids start at 36, leaving gaps after the special tokens.
+        next_token = self.EOS_TOKEN + 1
         for char in chars:
-            if char not in self.char_to_token and next_token < self.vocab_size:
-                self.char_to_token[char] = next_token
-                self.token_to_char[next_token] = char
+            if char in self.char_to_token:
+                continue
+            while next_token in self.token_to_char:
                 next_token += 1
+            if next_token >= self.vocab_size:
+                break
+            self.char_to_token[char] = next_token
+            self.token_to_char[next_token] = char
     
     def encode(self, text: str, add_special_tokens: bool = False) -> List[int]:
         """

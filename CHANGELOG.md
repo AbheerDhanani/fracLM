@@ -19,6 +19,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Debug prints replaced with configurable logging.
 - More reliable codebook index handling and evaluation that no longer shares state with the training model.
 
+### Fixed
+
+- `SimpleTokenizer.fit` no longer reuses ids of ASCII characters, so `_` and newline decode correctly (#2).
+
 ### Security
 
 - Pattern hashing uses SHA-256 instead of MD5.

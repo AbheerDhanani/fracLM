@@ -63,6 +63,30 @@ class TestSimpleTokenizer(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.tokenizer.decode([1, "not an int", 3])
 
+    def test_fit_preserves_ascii_ids_across_save_and_load(self):
+        tokenizer = SimpleTokenizer()
+        text = "a_b\nc"
+        underscore = tokenizer.encode("_")
+        tokenizer.fit([text], min_freq=1)
+
+        self.assertEqual(tokenizer.encode("_"), underscore)
+        self.assertNotEqual(underscore, tokenizer.encode("\n"))
+        self.assertEqual(tokenizer.decode(tokenizer.encode(text)), text)
+        with tempfile.TemporaryDirectory() as directory:
+            path = os.path.join(directory, "tokenizer.json")
+            tokenizer.save(path)
+            loaded = SimpleTokenizer.load(path)
+            self.assertEqual(loaded.decode(loaded.encode(text)), text)
+
+    def test_fit_fills_unused_ids_without_changing_existing_tokens(self):
+        tokenizer = SimpleTokenizer(vocab_size=38)
+        tokenizer.fit(["\n"], min_freq=1)
+        original = tokenizer.encode(" !\n")
+        tokenizer.fit(["é"], min_freq=1)
+        self.assertEqual(tokenizer.encode(" !\n"), original)
+        self.assertEqual(tokenizer.decode(tokenizer.encode(" !\né")), " !\né")
+        self.assertLess(max(tokenizer.token_to_char), tokenizer.vocab_size)
+
     def test_save_load_cycle(self):
         """Test saving and loading tokenizer."""
         with tempfile.TemporaryDirectory() as temp_dir:
